@@ -4,7 +4,7 @@
 
 ### Speaker-Personalized, Always-On Wake-Word Detection for Samsung Exynos NPU
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
+[![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![PyTorch 2.2](https://img.shields.io/badge/PyTorch-2.2-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -33,7 +33,7 @@ The system is built on a **2.36M parameter asymmetric dual-head DS-CNN** with jo
 
 ```
                     ┌─────────────────────────────────────────────────┐
-                    │           PCOV-KWS-Edge  (2.36M params)        │
+                    │           PCOV-KWS-Edge  (2.36M params)         │
                     └─────────────────────────────────────────────────┘
 
   Raw Waveform (16 kHz, 1s)
@@ -72,7 +72,7 @@ The system is built on a **2.36M parameter asymmetric dual-head DS-CNN** with jo
   └──────┬───────┘
          ▼
   ┌──────────────┐
-  │  KWS Head   │   AdaptiveAvgPool → Dropout → Linear(512→4)
+  │  KWS Head    │   AdaptiveAvgPool → Dropout → Linear(512→4)
   └──────────────┘   4-class: WakeWord / Silence / Unknown / Hard-Negative
 ```
 
@@ -92,7 +92,7 @@ The system is built on a **2.36M parameter asymmetric dual-head DS-CNN** with jo
 
 ## 📊 Official KPI Results
 
-> All KPIs tested and measured by the evaluation pipeline in [`evaluate.py`](src/evaluate.py).
+> Measured by [`evaluate.py`](src/evaluate.py) on a Kaggle GPU with the fine-tuned checkpoint. KPI 5 and KPI 6 are not measured; they describe the training data.
 
 | KPI | Metric | Result | Target | Status |
 |-----|--------|--------|--------|--------|
@@ -139,6 +139,7 @@ The enrollment process in [`mic_demo.py`](src/mic_demo.py) captures 5 utterances
 This demonstrates the dual-gate security architecture: even though the KWS head correctly detects the wake word, the SV head independently verifies the speaker's identity. An impostor's voice produces a sufficiently different embedding to fall below the SV threshold (0.82 cosine similarity).
 
 ---
+
 ## 🗂️ Repository Structure
 
 ```
@@ -180,8 +181,8 @@ Model checkpoints are hosted on Hugging Face:
 
 | Checkpoint | Description | Link |
 |---|---|---|
-| `pcov_kws_best.pth` | Main 50-epoch trained model — passes all 8 offline KPIs | [Hugging Face](https://huggingface.co/shake2005/pcov-kws-edge-weights) |
-| `pcov_kws_finetuned.pth` | Fine-tuned checkpoint for real-voice microphone detection | [Hugging Face](https://huggingface.co/shake2005/pcov-kws-edge-weights) |
+| `pcov_kws_best.pth` | Base model from the 50-epoch training run | [Hugging Face](https://huggingface.co/shake2005/pcov-kws-edge-weights) |
+| `pcov_kws_finetuned.pth` | Fine-tuned for real-voice microphone detection; used for the KPI results above | [Hugging Face](https://huggingface.co/shake2005/pcov-kws-edge-weights) |
 
 ---
 
@@ -190,10 +191,10 @@ Model checkpoints are hosted on Hugging Face:
 | Dataset | Purpose | Link |
 |---|---|---|
 | **Google Speech Commands v2** | Unknown speech class & KWS baseline evaluation | [Kaggle](https://www.kaggle.com/datasets/sylkaladin/speech-commands-v2) |
-| **LibriPhrase** | Phonetically diverse hard-negative phrases | Not linked |
+| **LibriPhrase** | Phonetically diverse phrases for the Unknown class | [GitHub](https://github.com/gusrud1103/LibriPhrase) (recipe) |
 | **MUSAN** | Background noise augmentation (−5 dB to +10 dB SNR training) | [Kaggle](https://www.kaggle.com/datasets/nhattruongdev/musan-noise) |
 | **OpenSLR-28 (Room Impulse Responses)** | Distance simulation (0.5 m – 5 m) via RIR convolution | [Kaggle](https://www.kaggle.com/datasets/nhattruongdev/rirs-noises) |
-| **Coqui TTS (synthetic)** | 44,000 synthetic "Hey Galaxy" wake word clips generated using 109 VCTK voices | Not linked |
+| **Coqui TTS (synthetic)** | 44,000 synthetic "Hey Galaxy" wake word clips and 15,000 hard negatives, generated using 109 VCTK voices | Not linked |
 
 ---
 
@@ -201,14 +202,14 @@ Model checkpoints are hosted on Hugging Face:
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.10–3.12 (the pinned PyTorch 2.2.2 does not support newer versions)
 - CUDA-capable GPU (recommended) or CPU
 - Microphone (for live demo)
 
 ### Installation
 
 ```bash
-git clone <your-repo-url> personalized-wake-word
+git clone https://github.com/subhrajit36/personalized-wake-word.git
 cd personalized-wake-word
 pip install -r requirements.txt
 ```
@@ -328,6 +329,7 @@ FA/hr = 0.035349 × 0.03 × 20 = 0.0212/hr  ✅ (target < 1/hr)
 The dual-gate architecture achieves a **47× margin** below the 1/hr target.
 
 </details>
+
 ---
 
 ## 📄 License
@@ -338,7 +340,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 
 ## 📖 References
 
-1. **Pan, W. & Huang, J.** (2026). *PCOV-KWS: Per-Channel Output Voting for Keyword Spotting.* arXiv:2603.18023. [arXiv](https://arxiv.org/abs/2603.18023)
+1. **Pan, J. & Huang, K.** (2026). *PCOV-KWS: Multi-task Learning for Personalized Customizable Open Vocabulary Keyword Spotting.* arXiv:2603.18023. [arXiv](https://arxiv.org/abs/2603.18023)
 
 2. **Zhang, Y., Suda, N., Lai, L., & Chandra, V.** (2017). *Hello Edge: Keyword Spotting on Microcontrollers.* arXiv:1711.07128. [arXiv](https://arxiv.org/abs/1711.07128)
 
@@ -347,6 +349,3 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 4. **Yu, T., Kumar, S., Gupta, A., Levine, S., Hausman, K., & Finn, C.** (2020). *Gradient Surgery for Multi-Task Learning.* NeurIPS 2020. [arXiv](https://arxiv.org/abs/2001.06782)
 
 5. **Wang, Y., Getreuer, P., Hughes, T., Lyon, R. F., & Saurous, R. A.** (2017). *Trainable Frontend For Robust and Far-Field Keyword Spotting.* ICASSP 2017. [IEEE](https://doi.org/10.1109/ICASSP.2017.7953242)
-
----
-
